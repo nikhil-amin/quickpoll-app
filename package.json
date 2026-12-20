@@ -1,30 +1,29 @@
 {
   "name": "quickpoll-app",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint .",
+    "test": "node --test test/*.test.mjs"
   },
   "dependencies": {
-    "appwrite": "^15.0.0",
-    "chart.js": "^4.5.0",
-    "lucide-react": "^0.542.0",
-    "next": "15.5.2",
-    "qrcode.js": "^0.0.1",
-    "react": "19.1.0",
-    "react-chartjs-2": "^5.3.0",
-    "react-dom": "19.1.0",
-    "react-qr-code": "^2.0.18",
-    "uuid": "^11.1.0"
+    "chart.js": "^4.6.3",
+    "lucide-react": "^1.94.0",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-chartjs-2": "^6.0.2",
+    "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@eslint/eslintrc": "^3",
-    "@tailwindcss/postcss": "^4",
-    "eslint": "^9",
-    "eslint-config-next": "15.5.2",
-    "tailwindcss": "^4"
+    "@tailwindcss/postcss": "^4.3.5",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "tailwindcss": "^4.3.5"
+  },
+  "description": "QuickPoll: create a poll, share the link, watch the votes come in.",
+  "engines": {
+    "node": ">=22"
   }
 }
