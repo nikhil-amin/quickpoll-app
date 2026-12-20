@@ -1,15 +1,15 @@
 'use client';
 import { useState } from 'react';
-import { appwriteService } from '@/lib/appwrite';
-import { Plus, X, Smile } from 'lucide-react';
+import { createPoll } from '@/lib/api';
+import { Plus, X } from 'lucide-react';
 
 export default function PollCreator({ onPollCreated }) {
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [options, setOptions] = useState(['', '']);
-  const [isAnonymous, setIsAnonymous] = useState(true);
-  const [expiresIn, setExpiresIn] = useState('1'); // hours
+  const [expiresIn, setExpiresIn] = useState('24'); // hours
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState('');
 
   const addOption = () => {
     if (options.length < 10) {
@@ -32,62 +32,18 @@ export default function PollCreator({ onPollCreated }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
+    setError('');
 
     try {
-      // Ensure user session
-      let user = await appwriteService.getCurrentUser();
-      if (!user) {
-        user = await appwriteService.createAnonymousSession();
-      }
-
-      // Calculate expiry date
-      const expiresAt = new Date();
-      expiresAt.setHours(expiresAt.getHours() + parseInt(expiresIn));
-
-      // Create poll
-      const pollData = {
+      const poll = await createPoll({
         title: title.trim(),
         description: description.trim(),
-        creator_id: user.$id,
-        poll_type: 'single_choice',
-        is_anonymous: isAnonymous,
-        is_public: true,
-        expires_at: expiresAt.toISOString(),
-        status: 'active',
-        total_votes: 0
-      };
-
-      const poll = await appwriteService.createPoll(pollData);
-
-      // Create poll options
-      const validOptions = options.filter(opt => opt.trim() !== '');
-      const optionPromises = validOptions.map((option, index) =>
-        appwriteService.createPollOption({
-          poll_id: poll.$id,
-          text: option.trim(),
-          emoji: '', // Can add emoji selection later
-          vote_count: 0,
-          order_index: index
-        })
-      );
-
-      await Promise.all(optionPromises);
-
-      // Reset form
-      setTitle('');
-      setDescription('');
-      setOptions(['', '']);
-      setExpiresIn('1');
-
-      if (onPollCreated) {
-        onPollCreated(poll);
-      }
-
-      alert('Poll created successfully!');
-    } catch (error) {
-      console.error('Poll creation error:', error);
-      alert('Failed to create poll. Please try again.');
-    } finally {
+        options: options.map((opt) => opt.trim()).filter(Boolean),
+        expiresInHours: Number(expiresIn),
+      });
+      onPollCreated?.(poll);
+    } catch (err) {
+      setError(err.message);
       setLoading(false);
     }
   };
@@ -142,7 +98,7 @@ export default function PollCreator({ onPollCreated }) {
                 placeholder={`Option ${index + 1}`}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900 bg-gray-50 transition"
                 required={index < 2}
-                maxLength={500}
+                maxLength={200}
               />
               {options.length > 2 && (
                 <button
@@ -169,7 +125,7 @@ export default function PollCreator({ onPollCreated }) {
         </div>
 
         {/* Poll Settings */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
           <div>
             <label className="block text-sm font-medium text-gray-700 mb-2">
               Expires In
@@ -187,19 +143,13 @@ export default function PollCreator({ onPollCreated }) {
             </select>
           </div>
 
-          <div className="flex items-center">
-            <input
-              type="checkbox"
-              id="anonymous"
-              checked={isAnonymous}
-              onChange={(e) => setIsAnonymous(e.target.checked)}
-              className="mr-2 accent-blue-600"
-            />
-            <label htmlFor="anonymous" className="text-sm text-gray-700">
-              Anonymous voting
-            </label>
-          </div>
         </div>
+
+        {error && (
+          <p role="alert" className="text-sm text-red-600">
+            {error}
+          </p>
+        )}
 
         {/* Submit Button */}
         <button

@@ -1,22 +1,26 @@
 'use client';
 import { useState } from 'react';
 import PollCreator from '@/components/PollCreator';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { codeFromInput, pollPath } from '@/lib/api';
 
 export default function HomePage() {
   const [pollCode, setPollCode] = useState('');
-  const router = useRouter();
+  const [joinError, setJoinError] = useState('');
 
+  // Poll pages are one static page that reads the code from the address, so open them with a
+  // full page load rather than client-side navigation.
   const handlePollCreated = (poll) => {
-    router.push(`/poll/${poll.$id}`);
+    window.location.assign(pollPath(poll.code));
   };
 
   const handleJoinPoll = (e) => {
     e.preventDefault();
-    if (pollCode.trim()) {
-      router.push(`/poll/${pollCode.trim()}`);
+    const code = codeFromInput(pollCode);
+    if (!code) {
+      setJoinError('Poll codes have 8 letters and numbers, like ABCD2345. You can also paste the poll link.');
+      return;
     }
+    window.location.assign(pollPath(code));
   };
 
   return (
@@ -41,21 +45,31 @@ export default function HomePage() {
           <div className="order-2 lg:order-1">
             <div className="bg-white rounded-lg shadow-lg p-6 mb-8">
               <h2 className="text-2xl font-bold mb-4 text-gray-800">Join a Poll</h2>
-              <p className="text-gray-600 mb-6">Have a poll code? Enter it below to participate:</p>
+              <p className="text-gray-600 mb-6">Have a poll code or link? Enter it below to vote:</p>
               
               <form onSubmit={handleJoinPoll} className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
+                  <label htmlFor="poll-code" className="block text-sm font-medium text-gray-700 mb-2">
                     Poll Code
                   </label>
                   <input
+                    id="poll-code"
                     type="text"
                     value={pollCode}
-                    onChange={(e) => setPollCode(e.target.value.toUpperCase())}
-                    placeholder="Enter poll ID..."
+                    onChange={(e) => {
+                      setPollCode(e.target.value);
+                      setJoinError('');
+                    }}
+                    placeholder="ABCD2345"
                     className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-lg font-mono tracking-wider text-gray-900 bg-gray-50 transition"
-                    maxLength={50}
+                    maxLength={200}
+                    autoCapitalize="characters"
                   />
+                  {joinError && (
+                    <p role="alert" className="mt-2 text-sm text-red-600">
+                      {joinError}
+                    </p>
+                  )}
                 </div>
                 <button
                   type="submit"
@@ -115,7 +129,7 @@ export default function HomePage() {
       <footer className="bg-white border-t border-gray-200 mt-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center text-gray-500">
-            <p>Built with ❤️ using Next.js and Appwrite</p>
+            <p>Built with ❤️ using Next.js, running on AWS</p>
           </div>
         </div>
       </footer>
