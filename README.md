@@ -8,6 +8,8 @@
 [![MongoDB Atlas](https://img.shields.io/badge/DB-MongoDB%20Atlas-47a248?logo=mongodb&logoColor=white)](https://www.mongodb.com/atlas)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
+**Live:** [quickpoll.nikhilamin.com](https://quickpoll.nikhilamin.com)
+
 ## Features
 
 - **No sign-up:** anyone with the link or code can vote.
@@ -52,6 +54,23 @@ has the full guide.
 
 Polls and their votes are deleted automatically 30 days after the poll ends, which keeps the free
 Atlas cluster's 512 MB in check.
+
+## Security
+
+- **Creator key:** a poll's creator gets a random key once; the database keeps only its SHA-256
+  hash, and close or delete checks it with a constant-time compare.
+- **No stored addresses:** network addresses are kept only as a keyed hash (HMAC with
+  `IP_HASH_SECRET`), just enough to cap votes per network.
+- **Locked-down API:** Helmet headers, CORS limited to the site's own address, and API Gateway
+  throttling (30 requests a second, bursts of 60).
+- **Secrets stay out of git:** the Atlas connection string and hash secret live in AWS Systems
+  Manager Parameter Store under `/quickpoll/`, read by the Lambda at start-up.
+
+## History
+
+QuickPoll was first built in August 2025 on Next.js 15 and Appwrite. In December 2026 it was
+rebuilt on its own API and MongoDB Atlas, because the old setup let any visitor edit or delete
+polls and change vote counts, and joining by code never worked.
 
 ## Run it on your computer
 
