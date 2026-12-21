@@ -1,6 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import Logo from '@/components/Logo';
 import PollVoter from '@/components/PollVoter';
 import { normalizeCode } from '@/lib/api';
 import { useBrowserValue } from '@/lib/useBrowserValue';
@@ -28,7 +29,9 @@ export default function PollPage() {
               Back to Home
             </Link>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900">QuickPoll</h1>
+              <h1>
+                <Logo size={32} />
+              </h1>
               {code && <p className="text-gray-900 font-mono">Poll code: {code}</p>}
             </div>
           </div>

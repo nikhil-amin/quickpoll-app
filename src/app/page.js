@@ -1,6 +1,7 @@
 'use client';
 import { useState } from 'react';
 import PollCreator from '@/components/PollCreator';
+import Logo from '@/components/Logo';
 import { codeFromInput, pollPath } from '@/lib/api';
 
 export default function HomePage() {
@@ -30,8 +31,10 @@ export default function HomePage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">QuickPoll</h1>
-              <p className="text-gray-600">Instant opinion collection made simple</p>
+              <h1>
+                <Logo size={40} />
+              </h1>
+              <p className="text-gray-600 mt-1">Instant opinion collection made simple</p>
             </div>
           </div>
         </div>

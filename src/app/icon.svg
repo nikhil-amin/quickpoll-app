@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="1.5 -2.5 64 64">
+  <style>
+    .ring { stroke: #2563eb; }
+    .tick { stroke: #16a34a; }
+    @media (prefers-color-scheme: dark) {
+      .ring { stroke: #3b82f6; }
+      .tick { stroke: #22c55e; }
+    }
+  </style>
+  <defs>
+    <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="-8" width="72" height="80">
+      <rect x="0" y="-8" width="72" height="80" fill="#fff"/>
+      <path d="M33 41 L41 49 L57 31" fill="none" stroke="#000" stroke-width="16" stroke-linecap="round" stroke-linejoin="round"/>
+    </mask>
+  </defs>
+  <circle class="ring" cx="29" cy="29" r="19" fill="none" stroke-width="8.5" mask="url(#cut)"/>
+  <path class="tick" d="M33 41 L41 49 L57 31" fill="none" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
