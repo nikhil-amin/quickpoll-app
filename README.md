@@ -1,3 +1,5 @@
+<img src="src/app/icon.svg" alt="QuickPoll logo" width="72">
+
 # QuickPoll
 
 > Create a poll in seconds, share the link or the 8-character code, and watch the votes come in.
